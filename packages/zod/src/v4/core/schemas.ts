@@ -1218,7 +1218,11 @@ export const $ZodIBAN: core.$constructor<$ZodIBAN> = /*@__PURE__*/ core.$constru
 
 //////////////////////////////   ZodJWT   //////////////////////////////
 
-export function isValidJWT(token: string, algorithm: util.JWTAlgorithm | null = null): boolean {
+export function isValidJWT(
+  token: string,
+  algorithm: util.JWTAlgorithm | null = null,
+  typ: string | null = null
+): boolean {
   try {
     const tokensParts = token.split(".");
     if (tokensParts.length !== 3) return false;
@@ -1226,7 +1230,11 @@ export function isValidJWT(token: string, algorithm: util.JWTAlgorithm | null = 
     if (!header) return false;
     // @ts-ignore
     const parsedHeader = JSON.parse(atob(header));
-    if ("typ" in parsedHeader && parsedHeader?.typ !== "JWT") return false;
+    if (typ !== null) {
+      if (!("typ" in parsedHeader) || parsedHeader.typ !== typ) return false;
+    } else if ("typ" in parsedHeader && parsedHeader?.typ !== "JWT") {
+      return false;
+    }
     if (!parsedHeader.alg) return false;
     if (algorithm && (!("alg" in parsedHeader) || parsedHeader.alg !== algorithm)) return false;
     return true;
@@ -1237,6 +1245,7 @@ export function isValidJWT(token: string, algorithm: util.JWTAlgorithm | null = 
 
 export interface $ZodJWTDef extends $ZodStringFormatDef<"jwt"> {
   alg?: util.JWTAlgorithm | undefined;
+  typ?: string | undefined;
 }
 
 export interface $ZodJWTInternals extends $ZodStringFormatInternals<"jwt"> {
@@ -1250,7 +1259,7 @@ export interface $ZodJWT extends $ZodType {
 export const $ZodJWT: core.$constructor<$ZodJWT> = /*@__PURE__*/ core.$constructor("$ZodJWT", (inst, def): void => {
   $ZodStringFormat.init(inst, def);
   inst._zod.check = (payload) => {
-    if (isValidJWT(payload.value, def.alg)) return;
+    if (isValidJWT(payload.value, def.alg ?? null, def.typ ?? null)) return;
 
     payload.issues.push({
       code: "invalid_format",

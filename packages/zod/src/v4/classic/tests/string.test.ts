@@ -397,6 +397,37 @@ test("jwt token", () => {
   // type isn't JWT
   const d5 = makeJwt({ typ: "SUP", alg: "HS256" }, { foo: "bar" });
   expect(() => jwt.parse(d5)).toThrow();
+
+  // custom typ option
+  const atJwt = z.jwt({ typ: "at+jwt" });
+  const d6 = makeJwt({ typ: "at+jwt", alg: "ES256" }, { sub: "1" });
+  const d7 = makeJwt({ typ: "dpop+jwt", alg: "ES256" }, { sub: "1" });
+  const d8 = makeJwt({ typ: "vc+jwt", alg: "ES256" }, { sub: "1" });
+  expect(atJwt.safeParse(d6).success).toBe(true);
+  expect(atJwt.safeParse(d1).success).toBe(false);
+  expect(atJwt.safeParse(d4).success).toBe(false);
+  expect(atJwt.safeParse(d7).success).toBe(false);
+  expect(z.jwt({ typ: "dpop+jwt" }).safeParse(d7).success).toBe(true);
+  expect(z.jwt({ typ: "vc+jwt" }).safeParse(d8).success).toBe(true);
+  expect(z.jwt({ typ: "JWT" }).safeParse(d1).success).toBe(true);
+  expect(z.jwt({ typ: "JWT" }).safeParse(d4).success).toBe(false);
+
+  // combined alg and typ
+  const strictAtJwt = z.jwt({ alg: "ES256", typ: "at+jwt" });
+  expect(strictAtJwt.safeParse(d6).success).toBe(true);
+  expect(strictAtJwt.safeParse(makeJwt({ typ: "at+jwt", alg: "RS256" }, {})).success).toBe(false);
+  expect(strictAtJwt.safeParse(d1).success).toBe(false);
+
+  // string().jwt() method form
+  expect(z.string().jwt({ typ: "at+jwt" }).safeParse(d6).success).toBe(true);
+  expect(z.string().jwt({ typ: "at+jwt" }).safeParse(d1).success).toBe(false);
+
+  // compiled path
+  const compiledAtJwt = z.compile(z.jwt({ alg: "ES256", typ: "at+jwt" }));
+  expect(compiledAtJwt.safeParse(d6).success).toBe(true);
+  expect(compiledAtJwt.safeParse(d1).success).toBe(false);
+  expect(compiledAtJwt.safeParse(d4).success).toBe(false);
+  expect(compiledAtJwt.safeParse(makeJwt({ typ: "at+jwt", alg: "RS256" }, {})).success).toBe(false);
 });
 
 test("url validations", () => {

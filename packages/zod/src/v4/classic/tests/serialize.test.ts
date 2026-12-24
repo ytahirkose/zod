@@ -82,6 +82,7 @@ const samples: [z.ZodType, unknown[]][] = [
   [z.creditCard(), ["4242424242424242", "4242424242424241"]],
   [z.iban(), ["GB82WEST12345698765432", "GB00"]],
   [z.jwt({ alg: "HS256" }), ["x"]],
+  [z.jwt({ alg: "ES256", typ: "at+jwt" }), ["eyJhbGciOiJFUzI1NiIsInR5cCI6ImF0K2p3dCJ9.e30.sig", "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.e30.sig"]],
   [z.hex(), ["ff", "zz"]],
   [z.hash("sha256"), ["a".repeat(64), "a"]],
   [z.stringFormat("zip", /^\d{5}$/), ["12345", "1234"]],

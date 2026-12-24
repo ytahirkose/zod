@@ -1141,7 +1141,8 @@ function generateStringFormatCheck(
   if (fmt === "jwt") {
     const validator = addConstant(ctx, isValidJWT);
     const alg = addConstant(ctx, (def as unknown as { alg?: util.JWTAlgorithm }).alg ?? null);
-    doc.write(`if (!${validator}(${accessor}, ${alg})) return INVALID;`);
+    const typ = addConstant(ctx, (def as unknown as { typ?: string }).typ ?? null);
+    doc.write(`if (!${validator}(${accessor}, ${alg}, ${typ})) return INVALID;`);
     return accessor;
   }
   if (fmt === "ipv6") {
